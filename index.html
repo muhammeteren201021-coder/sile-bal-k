@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+
+<html lang="tr">
+
+<head>
+
+  <meta charset="UTF-8" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+
+  <title>Şile Balıkçısı</title>
+
+  <style>
+
+    :root { --bg1:#ff7e5f; --bg2:#feb47b; --w1:#1e3c72; --w2:#0b192c; --accent:#f59e0b; --ok:#10b981; --err:#ef4444; }
+
+    body.morning { --bg1:#38bdf8; --bg2:#e0f2fe; --w1:#0284c7; --w2:#0c4a6e; }
+
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+    body{margin:0;font-family:system-ui,sans-serif;color:#f8fafc;background:linear-gradient(180deg,var(--bg1),var(--bg2) 45%,var(--w1) 45%,var(--w2));min-height:100vh;display:flex;flex-direction:column}
+
+    header{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(15,23,42,.78)}
+
+    .pill{background:rgba(255,255,255,.14);padding:5px 10px;border-radius:999px;font-weight:700;font-size:.88rem}
+
+    button{border:0;border-radius:10px;padding:8px 12px;font-weight:700;color:#fff;background:#334155;cursor:pointer}
+
+    .accent{background:var(--accent);color:#0f172a}.ok{background:var(--ok);color:#06281e}.err{background:var(--err)}.blue{background:#2563eb}
+
+    main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;gap:12px}
+
+    .scene{width:100%;max-width:720px;height:280px;border-radius:18px;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.2);background:linear-gradient(180deg,transparent 52%,rgba(2,6,23,.75) 52%)}
+
+    .banner{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.82);padding:7px 14px;border-radius:999px;font-weight:700;white-space:nowrap}
+
+    .angler{position:absolute;left:18%;bottom:43%;font-size:2.4rem;transition:transform .15s}
+
+    .angler.pull{transform:translateY(-8px) rotate(-14deg)}
+
+    .line{position:absolute;left:24%;top:36%;width:2px;height:0;background:#e2e8f0;transform-origin:top left;display:none}
+
+    .bobber{position:absolute;left:62%;top:66%;width:18px;height:18px;border-radius:50%;background:linear-gradient(180deg,#ef4444 50%,#fff 50%);display:none}
+
+    .bobber.bite{animation:shake .16s infinite;top:72%}
+
+    @keyframes shake{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+
+    .bar{width:100%;max-width:720px;height:14px;background:rgba(15,23,42,.75);border-radius:999px;overflow:hidden;display:none}
+
+    .bar>div{height:100%;width:0;background:var(--ok);transition:width .1s}
+
+    #castBtn{min-width:230px;padding:14px 22px;font-size:1.05rem;border-radius:14px}
+
+    .modal{position:fixed;inset:0;background:rgba(2,6,23,.8);display:none;align-items:center;justify-content:center;padding:16px;z-index:40}
+
+    .modal.open{display:flex}
+
+    .box{width:100%;max-width:440px;max-height:85vh;overflow:auto;background:#0f172a;border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:16px}
+
+    input{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#020617;color:#fff;margin-bottom:10px}
+
+    .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px;margin-bottom:8px;background:rgba(255,255,255,.06);border-radius:10px}
+
+  </style>
+
+</head>
+
+<body>
+
+<header>
+
+  <strong>🎣 Şile Balıkçısı</strong>
+
+  <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+
+    <span class="pill" id="uBadge">-</span>
+
+    <span class="pill" id="mBadge">0 ₺</span>
+
+    <span class="pill" id="bBadge">Yem: 0</span>
+
+    <button id="locBtn" class="blue" style="display:none">Açık Deniz</button>
+
+    <button id="themeBtn">☀️ Sabah</button>
+
+    <button id="shopBtn" class="accent">🛒 Mağaza</button>
+
+    <button id="livBtn">🧺 Livar (0)</button>
+
+    <button id="outBtn" class="err">Çıkış</button>
+
+  </div>
+
+</header>
+
+<main>
+
+  <div class="scene">
+
+    <div class="banner" id="status">Giriş yapıp oltayı at.</div>
+
+    <div class="angler" id="angler">🧑‍🦱</div>
+
+    <div class="line" id="line"></div>
+
+    <div class="bobber" id="bobber"></div>
+
+  </div>
+
+  <div class="bar" id="reelBar"><div id="reelFill"></div></div>
+
+  <button id="castBtn" class="accent">🎣 Olta At</button>
+
+</main>
+
+
+
+<div class="modal open" id="authModal">
+
+  <div class="box">
+
+    <h3>Giriş / Kayıt</h3>
+
+    <input id="uInp" placeholder="Kullanıcı adı" />
+
+    <input id="pInp" type="password" placeholder="Şifre" />
+
+    <button class="accent" style="width:100%" id="loginBtn">Giriş Yap / Kayıt Ol</button>
+
+    <p id="authMsg" style="color:#94a3b8;font-size:.85rem"></p>
+
+  </div>
+
+</div>
+
+
+
+<div class="modal" id="shopModal">
+
+  <div class="box">
+
+    <h3>🛒 Mağaza</h3>
+
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+
+      <button id="tBait" class="accent" style="flex:1">Yemler</button>
+
+      <button id="tGear" style="flex:1">Olta/Tekne</button>
+
+    </div>
+
+    <div id="shopList"></div>
+
+    <button style="width:100%;margin-top:8px" onclick="closeM('shopModal')">Kapat</button>
+
+  </div>
+
+</div>
+
+
+
+<div class="modal" id="livModal">
+
+  <div class="box">
+
+    <h3>🧺 Livar</h3>
+
+    <div id="livList"></div>
+
+    <div style="display:flex;gap:8px;margin-top:8px">
+
+      <button class="ok" style="flex:1" id="sellAll">Tümünü Sat</button>
+
+      <button style="flex:1" onclick="closeM('livModal')">Kapat</button>
+
+    </div>
+
+  </div>
+
+
+
